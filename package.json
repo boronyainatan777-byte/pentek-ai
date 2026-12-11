@@ -1,0 +1,26 @@
+{
+  "name": "pentek-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PÉNTEK – magyar nyelvű személyi AI-asszisztens (PWA)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test tests/",
+    "check": "npm run build && npm test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "vite": "^7.1.12"
+  }
+}
