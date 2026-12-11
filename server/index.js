@@ -17,34 +17,37 @@ const distDir = path.resolve(__dirname, '..', 'dist');
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 30;
-const rateBuckets = new Map();
 
 /** Egyszerű, memóriabeli kéréskorlát az AI-végpont túlterhelése ellen. */
-function chatRateLimit(req, res, next) {
-  const key = req.ip || req.socket?.remoteAddress || 'unknown';
-  const now = Date.now();
-  const bucket = (rateBuckets.get(key) || []).filter((at) => now - at < RATE_WINDOW_MS);
+function createChatRateLimit() {
+  const rateBuckets = new Map();
 
-  if (bucket.length >= RATE_MAX_REQUESTS) {
-    const retryAfter = Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - bucket[0])) / 1000));
-    res.setHeader('Retry-After', String(retryAfter));
-    return res.status(429).json({
-      ok: false,
-      code: 'rate_limited',
-      message: `Túl sok kérés rövid idő alatt. Próbáld újra ${retryAfter} másodperc múlva.`,
-    });
-  }
+  return function chatRateLimit(req, res, next) {
+    const key = req.ip || req.socket?.remoteAddress || 'unknown';
+    const now = Date.now();
+    const bucket = (rateBuckets.get(key) || []).filter((at) => now - at < RATE_WINDOW_MS);
 
-  bucket.push(now);
-  rateBuckets.set(key, bucket);
-
-  if (rateBuckets.size > 5000) {
-    for (const [ip, times] of rateBuckets) {
-      if (times.every((at) => now - at >= RATE_WINDOW_MS)) rateBuckets.delete(ip);
+    if (bucket.length >= RATE_MAX_REQUESTS) {
+      const retryAfter = Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - bucket[0])) / 1000));
+      res.setHeader('Retry-After', String(retryAfter));
+      return res.status(429).json({
+        ok: false,
+        code: 'rate_limited',
+        message: `Túl sok kérés rövid idő alatt. Próbáld újra ${retryAfter} másodperc múlva.`,
+      });
     }
-  }
 
-  return next();
+    bucket.push(now);
+    rateBuckets.set(key, bucket);
+
+    if (rateBuckets.size > 5000) {
+      for (const [ip, times] of rateBuckets) {
+        if (times.every((at) => now - at >= RATE_WINDOW_MS)) rateBuckets.delete(ip);
+      }
+    }
+
+    return next();
+  };
 }
 
 function securityHeaders(req, res, next) {
@@ -74,6 +77,7 @@ function securityHeaders(req, res, next) {
 
 export function createApp() {
   const app = express();
+  const chatRateLimit = createChatRateLimit();
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
