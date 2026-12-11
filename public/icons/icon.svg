@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="PÉNTEK ikon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12335a" />
+      <stop offset="1" stop-color="#050f1e" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ad6ff" />
+      <stop offset="1" stop-color="#2b8bff" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="150" fill="none" stroke="url(#accent)" stroke-width="14" opacity="0.55" />
+  <path d="M196 358V154h74c52 0 88 32 88 80s-36 80-88 80h-34v44z" fill="url(#accent)" />
+  <rect x="196" y="154" width="40" height="204" rx="6" fill="url(#accent)" />
+</svg>
