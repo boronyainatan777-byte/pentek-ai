@@ -27,7 +27,7 @@ function clearAiEnv() {
 }
 
 async function startApp() {
-  const server = createApp().listen(0, '127.0.0.1');
+  const server = createApp().listen(0, '0.0.0.0');
   await once(server, 'listening');
   const { port } = server.address();
   return { server, base: `http://127.0.0.1:${port}` };
@@ -65,7 +65,7 @@ async function startStubProvider(handler) {
       handler(req, res);
     });
   });
-  server.listen(0, '127.0.0.1');
+  server.listen(0, '0.0.0.0');
   await once(server, 'listening');
   const { port } = server.address();
   return { server, base: `http://127.0.0.1:${port}`, calls };
